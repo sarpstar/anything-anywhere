@@ -182,7 +182,7 @@ if (total <= 0) throw new Error('empty frame range');
 const start = list[0], end = list[list.length - 1];
 if (out) {
   mkdirSync(out, { recursive: true });
-  if (readdirSync(out).some((f) => /^\d{6}\.(png|jpe?g)$/.test(f))) throw new Error(`${out} already holds numbered pictures. Choose an empty folder.`);
+  if (readdirSync(out).some((f) => /^\d{6}\.(png|jpe?g)$/i.test(f))) throw new Error(`${out} already holds numbered pictures. Choose an empty folder.`);
 }
 
 // Interleaved chunks, one per worker (each worker = its own Chrome process): frames finish nearly in order,
