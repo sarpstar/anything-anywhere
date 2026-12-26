@@ -315,7 +315,6 @@ export function cocuk(H) { // the child in the yellow raincoat joins the cast; r
       const E = []; for (let j = 0; j <= nv; j++) E.push(S(0, j / nv, -.01)); for (let j = nv - 1; j >= 0; j--) E.push(S(1, j / nv, -.01)); m.col(d).tube(E, .0085, 7); m.pop(); });
   } }); return H.CAST.length - 1;
 }
-// @son
 
 const GLOW = (() => { const q = new Mesh(); q.mat('glow').col('#ffffff'); q.v([0, 0, 0], [0, 1, 0]); return q.C[3]; })();
 

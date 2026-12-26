@@ -1,5 +1,5 @@
 // The paper mountain that lifts a crossroads with everything on it, the sheet that doubles itself across the street, the clouds, the flag.
-import { V, M4, clamp, mix, smooth, hash, rng, noise1, easeOut } from '../gl.js'; import { Mesh, ATLAS, hex } from '../mesh.js'; import { face } from '../fold.js'; import { plan } from '../sehir.js'; import * as BINA from './bina.js';
+import { V, M4, clamp, mix, smooth, hash, rng } from '../gl.js'; import { Mesh, hex } from '../mesh.js'; import { face } from '../fold.js'; import { plan } from '../sehir.js'; import * as BINA from './bina.js';
 const add = V.add, sub = V.sub, mul = V.mul, cross = V.cross, norm = V.norm, dot = V.dot;
 export const DAG = { H: 132, R: 47 };
 const CX = 1.5, CZ = -2, WIDE = BINA.WIDTH || [9.2, 8.4, 9.6, 7, 12.4, 9.8, 8.2, 8.8, 10.4, 11];
@@ -132,4 +132,3 @@ export function cloud(seed, { n = 30, sx = 26, sy = 11.5, sz = 16, h = 1.0 } = {
   const face4 = (a, b, c, d, s) => { a = id[a]; b = id[b]; c = id[c]; d = id[d]; if (a < 0 || b < 0 || c < 0 || d < 0) return; if (s) { m.f(a, b, c); m.f(a, c, d); } else { m.f(a, c, b); m.f(a, d, c); } };
   for (let l = 1; l < D[2] - 1; l++) for (let j = 1; j < D[1] - 1; j++) for (let i = 1; i < D[0] - 1; i++) { const q = at(i, j, l), a = F[q] < 0, dx = 1, dy = D[0], dz = D[0] * D[1]; if (a !== F[q + dx] < 0) face4(q - dy - dz, q - dz, q, q - dy, a); if (a !== F[q + dy] < 0) face4(q - dx - dz, q - dx, q, q - dz, a); if (a !== F[q + dz] < 0) face4(q - dx - dy, q - dy, q, q - dx, a); }
   m.free(); return m; }
-// @son

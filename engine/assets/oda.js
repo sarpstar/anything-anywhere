@@ -1,6 +1,6 @@
 // The workshop room, the clutter on the table top and the small arm.
 // Metres, Y up, +Z toward the camera. Paper models are real folded facets; wear is drawn as thin low-ink geometry.
-import { Mesh, ATLAS, V, M4, rng, tris2d, hex, catmull } from '../mesh.js';
+import { Mesh, ATLAS, V, rng, tris2d, hex, catmull } from '../mesh.js';
 const { sin, cos, PI, abs, min, max, floor, ceil, hypot, pow, acos } = Math, TAU = PI * 2, DEG = PI / 180;
 
 // ---- colour, chance, flat marks -----------------------------------------------------------------------------
@@ -105,8 +105,6 @@ const K = {
 };
 const PAPERS = ['#f3ead6', '#c6553d', '#efe2c4', '#e9d3a6', '#4a74a3', '#f6f0e2', '#c9a06c', '#dfe3dc', '#d8a544', '#86a184', '#e2b7a2', '#b9c7cc'];
 const put = (m, n, x, y, z, a, c, s = 1, rz = 0) => { m.push().t(x, y, z).ry(a).rz(rz).s(s); m.col(c); K[n](m); return m.pop(); };
-// every small model on one wall, to look at them
-export function papermodels() { const m = new Mesh(); Object.keys(K).forEach((n, i) => put(m, n, (i % 9 - 4) * .2, (3 - floor(i / 9)) * .2, 0, n === 'sun' ? 0 : -.35, PAPERS[i % 12])); return m; }
 
 // ---- small things that lie about --------------------------------------------------------------------------------
 const sheet = (m, w, h, uv, { curl = .02, c = '#f1e7cf', seed = 1, n = 6, top = .004, ink = .5 } = {}) => { const q = rng(seed * 3 + 1), a = .4 + q() * .8, b = .4 + q() * .8; m.col(c).ink(ink).ex(0); return m.grid(n, n, (u, v) => [(u - .5) * w, (v - 1) * h, top + curl * pow(1 - v, 2) * (.15 + pow(abs(2 * u - 1), 2.5) * (u > .5 ? a : b)) + .001 * (1 + sin(u * 7 + v * 3 + seed))], { uv }); };
@@ -478,9 +476,6 @@ function rightPart(m) { const r = rng(97); m.push().t(2.3, 0, 0).ry(-PI / 2); wa
 // the outer skin of walls and roof: gives them thickness, so no light slips in along the joints
 function shell(m, top) { const X = 2.45, Z = -2, Y = top ? 3.07 : HC, b = (x0, y0, x1, y1) => m.quad([x1, y0, Z], [x0, y0, Z], [x0, y1, Z], [x1, y1, Z]); m.mat('cel').col('#7d705c').ink(0).ex(0); b(-X, -.1, -.5, Y); b(1, -.1, X, Y); b(-.5, -.1, 1, .8); b(-.5, 2.35, 1, Y); m.quad([X, -.1, ZF], [X, -.1, Z], [X, Y, Z], [X, Y, ZF]).quad([-X, -.1, Z], [-X, -.1, ZF], [-X, Y, ZF], [-X, Y, Z]); m.col('#c9b48c').ink(.6).quad([2.3, 0, ZF], [X, 0, ZF], [X, Y, ZF], [2.3, Y, ZF]).quad([-X, 0, ZF], [-2.3, 0, ZF], [-2.3, Y, ZF], [-X, Y, ZF]); if (top) m.quad([-2.3, HC, ZF], [2.3, HC, ZF], [2.3, Y, ZF], [-2.3, Y, ZF]).ink(0).quad([-X, Y, ZF], [X, Y, ZF], [X, Y, Z], [-X, Y, Z]); return m; }
 export function room({ ceiling = true, moving = true } = {}) { const m = new Mesh(); shell(m, ceiling); floorPart(m); backPart(m); leftPart(m); rightPart(m); if (ceiling) ceilPart(m); if (moving) swayPart(m, 0); return m; }
-// only the parts that move, for a director who draws room({ moving: false }) and gives this one sway
-export function roomsway() { const m = new Mesh(); swayPart(m, 1); return m; }
-// @son
 // the fourth wall, for the one shot that looks at it: the tally of every sheet that stayed paper, chalked in fives. Faces the window
 export function onduvar(n = 310) { const m = new Mesh(), r = rng(311); m.push().t(0, 0, ZF).ry(PI); wallg(m, -2.3, 0, 2.3, HC, 31); trim(m, -2.3, 2.3); peel(m, -1.72, 2.5, .42, .30, 61, 1); peel(m, 1.92, 1.02, .30, .26, 63); crack(m, [[1.34, 2.95], [1.42, 2.72], [1.38, 2.60]], 7); crack(m, [[-1.36, 0.1], [-1.46, .5], [-1.40, .86]], 9);
   const W = 2.34, H1 = 1.12, X = .02, Y = 1.30, u = pic('onduvar', 1170, 560, (g, w, h) => { const q = rng(29); g.fillStyle = '#33463f'; g.fillRect(0, 0, w, h); for (let i = 0; i < 26; i++) { g.fillStyle = i % 2 ? 'rgba(214,220,204,.045)' : 'rgba(10,24,22,.10)'; g.save(); g.translate(q() * w, q() * h); g.rotate((q() - .5) * .7); g.beginPath(); g.ellipse(0, 0, 60 + q() * 190, 14 + q() * 34, 0, 0, 7); g.fill(); g.restore(); }

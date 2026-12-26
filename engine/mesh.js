@@ -116,9 +116,4 @@ export class Mesh {
   bounds() { const a = [1e9, 1e9, 1e9], b = [-1e9, -1e9, -1e9]; for (let i = 0; i < this.P.length; i++) { const k = i % 3; if (this.P[i] < a[k]) a[k] = this.P[i]; if (this.P[i] > b[k]) b[k] = this.P[i]; } return [a, b]; }
 }
 // a figure or body exported from Blender: name.json {parts:[{name,start,count}], verts, tris} + name.bin (float32 positions, float32 normals, uint32 triangles)
-export async function loadBin(url, colours, { ink = 1, scale = 1 } = {}) {
-  const J = await (await fetch(url + '.json')).json(), B = await (await fetch(url + '.bin')).arrayBuffer(), n = J.verts, P = new Float32Array(B, 0, n * 3), N = new Float32Array(B, n * 12, n * 3), I = new Uint32Array(B, n * 24, J.tris * 3), M = new Mesh();
-  for (const p of J.parts) { const c = colours[p.name] ?? colours['*'] ?? '#c8c0b4', o = typeof c === 'object' && !Array.isArray(c) ? c : { c }; M.col(o.c); M.mat(o.mat || 'cel'); M.ink(o.ink ?? ink); M.ex(o.ex || 0); M.part(); const map = new Map(); for (let t = p.start * 3; t < (p.start + p.count) * 3; t += 3) { const q = []; for (let k = 0; k < 3; k++) { const i = I[t + k]; let j = map.get(i); if (j === undefined) { j = M.v([P[i * 3] * scale, P[i * 3 + 1] * scale, P[i * 3 + 2] * scale], [N[i * 3], N[i * 3 + 1], N[i * 3 + 2]]); map.set(i, j); } q.push(j); } M.f(q[0], q[1], q[2]); } }
-  M.free(); return M;
-}
 export { V, M4, rng, hex };

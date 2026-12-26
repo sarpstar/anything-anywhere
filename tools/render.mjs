@@ -2,16 +2,19 @@
 // Draws the film into one silent file. Needs Node 22+, Chrome and ffmpeg.
 //   node tools/render.mjs --out film.mp4 [--size 1920x1080] [--ss 1.5] [--start 0] [--end 5759]
 // Every scene gets a browser page of its own, because all twenty do not fit into one. A long scene is split at its cuts.
-// Finished parts stay in renders/, so a run that was stopped goes on where it was.
+// Finished parts stay in renders/, so a run that was stopped goes on where it was. The folder is named after the code: change a file and everything is drawn again.
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, renameSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { SHOTS, FRAMES } from '../engine/zaman.js';
 
 const arg = (name, or) => { const k = process.argv.indexOf('--' + name); return k > 0 ? process.argv[k + 1] : or; };
 const root = join(dirname(fileURLToPath(import.meta.url)), '..'), out = resolve(arg('out', 'film.mp4')), [w, h] = arg('size', '1920x1080').split('x').map(Number), ss = arg('ss', '1.5');
-const from = Math.max(0, +arg('start', 0)), to = Math.min(FRAMES - 1, +arg('end', FRAMES - 1)), dir = join(root, 'renders', `${w}x${h}-${ss}`);
+const from = Math.max(0, +arg('start', 0)), to = Math.min(FRAMES - 1, +arg('end', FRAMES - 1));
+const code = createHash('sha256'); for (const d of ['assets', 'engine', 'tools']) for (const f of readdirSync(join(root, d), { recursive: true }).sort()) { const p = join(root, d, f); if (!/(^|[\\/])\./.test(f) && statSync(p).isFile()) code.update(join(d, f) + '\0').update(readFileSync(p)); }
+const dir = join(root, 'renders', `${w}x${h}-${ss}-${code.digest('hex').slice(0, 10)}`);
 if (!(w > 0 && h > 0 && to >= from)) { console.error('Check --size, --start and --end.'); process.exit(1); }
 
 const parts = [];

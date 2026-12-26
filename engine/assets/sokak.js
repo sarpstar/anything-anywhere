@@ -1,6 +1,6 @@
 // The street of 2036, drawn as code: a crossroads, a lamp with a wind wheel, a kiosk, a cafe, bicycles, a cart robot, bins, small cars, plane trees, broken street.
 // Metres, y = 0 is the ground, everything faces +Z. Seeded functions also work without an argument (seed 0).
-import { Mesh, ATLAS, V, M4, rng, catmull, tris2d, hex } from '../mesh.js';
+import { Mesh, ATLAS, V, rng, catmull, tris2d, hex } from '../mesh.js';
 
 const PI = Math.PI, TAU = PI * 2, { sin, cos, min, max, abs, floor, round, sqrt, exp } = Math, hyp = Math.hypot;
 const cl = (x, a = 0, b = 1) => min(b, max(a, x)), sm = (a, b, x) => { x = cl((x - a) / (b - a)); return x * x * (3 - 2 * x); }, lp = (a, b, t) => a + (b - a) * t;
@@ -46,7 +46,6 @@ function flat(m, P, y = 0, col = null, uv = null) { // a flat patch on the groun
 function plate(m, P, y0, y1) { // a flat patch with sides
   const fx = m.fix; m.id(); m.fix = true; flat(m, P, y1); P.forEach((a, i) => { const b = P[(i + 1) % P.length], n = V.norm([b[1] - a[1], 0, a[0] - b[0]]), q = m.nv; m.v([a[0], y0, a[1]], n); m.v([b[0], y0, b[1]], n); m.v([b[0], y1, b[1]], n); m.v([a[0], y1, a[1]], n); m.f(q, q + 1, q + 2).f(q, q + 2, q + 3); }); m.fix = fx; return m;
 }
-const ring = (D, n, rx, rz, j, k = 3) => catmull([...Array(n)].map((_, i) => { const a = i / n * TAU, r = 1 + D.s(j); return [cos(a) * rx * r, sin(a) * rz * r]; }), k, true); // an uneven closed outline
 function ribbon(m, P, o0, o1, y) { m.id(); const n = P.length; let q = m.nv; P.forEach((p, i) => { const a = P[max(0, i - 1)], b = P[min(n - 1, i + 1)], l = hyp(b[0] - a[0], b[1] - a[1]) || 1, x = -(b[1] - a[1]) / l, z = (b[0] - a[0]) / l; m.v([p[0] + x * o0, y, p[1] + z * o0], [0, 1, 0]); m.v([p[0] + x * o1, y, p[1] + z * o1], [0, 1, 0]); }); for (let i = 0; i < n - 1; i++, q += 2) m.f(q, q + 1, q + 3).f(q, q + 3, q + 2); return m; }
 function sett(m, q, y0, y1, k = .82) { // one raised stone on four ground points
   m.id(); const cx = (q[0][0] + q[1][0] + q[2][0] + q[3][0]) / 4, cz = (q[0][1] + q[1][1] + q[2][1] + q[3][1]) / 4, t = q.map(p => [cx + (p[0] - cx) * k, y1, cz + (p[1] - cz) * k]); let i = m.nv; for (const p of t) m.v(p, [0, 1, 0]); m.f(i, i + 1, i + 2).f(i, i + 2, i + 3);
@@ -63,7 +62,6 @@ function blade(m, p, a, l, w, bend, n = 3) { const d = [sin(a), 0, cos(a)], s = 
 function bush(m, D, rx, ry, n, s, K, low = -.3) { for (let i = 0; i < n; i++) { const y = lp(1, low, (i + .5) / n), r = sqrt(max(0, 1 - y * y)), a = i * 2.39996 + D.s(.4), o = [cos(a) * r, y, sin(a) * r], d = V.norm([o[0] + D.s(.5), y * .4 + D.s(.4) - .15, o[2] + D.s(.5)]); let q = V.norm([o[0] + D.s(.3), o[1] + .5, o[2] + D.s(.3)]); q = V.norm(V.sub(q, V.mul(d, V.dot(q, d)))); m.c = mx(K[0], K[1], .5 + .5 * y + D.s(.3)); leaf(m, [o[0] * rx * .8, o[1] * ry * .8, o[2] * rx * .8], d, q, s * D.r(.7, 1.25), V.norm(V.add(o, V.mul(q, .5)))); } return m; }
 const zc = (m, x, y, z, r0, r1, h, s = 12, b = 0) => m.push().t(x, y, z).rx(PI / 2).cyl(r0, r1, h, s, b).pop(), xc = (m, x, y, z, r0, r1, h, s = 12, b = 0) => m.push().t(x, y, z).rz(-PI / 2).cyl(r0, r1, h, s, b).pop();
 const zl = (m, x, y, z, pr, s = 16) => m.push().t(x, y, z).rx(PI / 2).lathe(pr, s).pop(), xl = (m, x, y, z, pr, s = 16) => m.push().t(x, y, z).rz(-PI / 2).lathe(pr, s).pop();
-const soft = (P, k = .16) => P.flatMap((p, i) => { const a = V.lerp(p, P[(i + P.length - 1) % P.length], k), b = V.lerp(p, P[(i + 1) % P.length], k); return [a, V.lerp(V.lerp(a, b, .5), p, .5), b]; }); // a closed outline with softened corners
 function mug(m, R, H, c, { rim = null, cof = '#3a2016', seg = 14 } = {}) { // an enamel mug on y = 0, handle towards +X
   m.col(c).ex(.5).ink(.6).lathe([[0, .003], [R * .8, 0], [R * .92, H * .12], [R, H * .5], [R * 1.02, H], [R * .93, H], [R * .9, H * .84]], seg);
   if (rim) m.col(rim).ink(.4).push().t(0, H, 0).torus(R * .985, R * .06, seg, 4).pop();
@@ -625,7 +623,6 @@ export function debris(seed = 0) { // a torn piece of street, top side up; seeds
   if (k === 5) m.mat('cel').ink(1).col('#6f686b').ex(.25).push().t(W * .27, H + .035, L * .06).rz(-.12).lathe([[.36, 0], [.36, .05], [.33, .06], [.29, .06], [.29, .03], [.27, .03], [.27, 0]], 26).col('#2b262d').ink(0).ex(0).disc(.28, 22, .012).pop();
   return m.mat('cel').ink(1).ex(0);
 }
-// @son
 
 // ----- only for looking at the work in one sheet: a ring of props around the eye. The film never calls what follows
 const stage = L => { const m = new Mesh(); for (const [f, yaw, d, turn, y = 0, x = 0] of L) m.push().ry(yaw * PI / 180).t(x, y, -d).ry(turn).add(f()).pop(); m.col('#8a8478').ink(0); for (const [x, z] of [[-24, -24], [24, -24], [24, 24], [-24, 24]]) flat(m, [[x, z], [x + .02 * Math.sign(-x), z], [x, z + .02 * Math.sign(-z)]], .001); return m; };

@@ -1,5 +1,5 @@
 // Words folded out of one strip of paper. The strip runs through the letter from corner to corner and is folded over at every corner, so its two sides take turns.
-import { V, M4, clamp, mix, smooth } from '../gl.js'; import { Mesh, MAT } from '../mesh.js';
+import { V, M4, clamp, mix, smooth } from '../gl.js'; import { Mesh } from '../mesh.js';
 const add = V.add, sub = V.sub, mul = V.mul, dot = V.dot, norm = V.norm;
 // outer width (share of the height) and the centre line, 0..1 in both directions; every letter starts on the table
 const L = {

@@ -188,13 +188,14 @@ if (out) {
   // Only actual local inputs loaded before READY participate. Output/status files cannot invalidate themselves.
   const stampFile = join(out, '.capture-stamp'), stamp = pageStamp(first);
   const old = existsSync(stampFile) ? readFileSync(stampFile, 'utf8') : null;
+  // A folder without our stamp was not filled by this tool: numbered pictures in it belong to somebody else and are never touched.
+  if (old === null && readdirSync(out).some((f) => /^\d{6}\.(png|jpe?g)$/.test(f))) throw new Error(`${out} already holds numbered pictures this tool did not make. Choose an empty folder.`);
   if (stamp === null || old !== stamp || args.fresh) {
     let count = 0;
     for (const f of readdirSync(out)) if (/^\d{6}\.(png|jpe?g)$/.test(f)) { rmSync(join(out, f)); count++; }
     if (count) log(`${count} old frames cleared (changed inputs, unverified cache, remote page or --fresh)`);
   }
-  if (stamp === null) rmSync(stampFile, { force: true });
-  else writeFileSync(stampFile, stamp);
+  writeFileSync(stampFile, stamp ?? '');         // an empty stamp: our folder, but its frames are not reused
 }
 
 // Interleaved chunks, one per worker (each worker = its own Chrome process): frames finish nearly in order,

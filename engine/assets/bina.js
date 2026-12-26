@@ -1,7 +1,7 @@
 // The houses of the port city, 2036: ten facades and a set of things for the roofs.
 // Everything static keeps ex = 0 and only cloth, leaves and hanging lines carry ex,
 // so a house can be drawn with `sway` and nothing but the soft things moves.
-import { Mesh, ATLAS, V, M4, rng, hex } from '../mesh.js';
+import { Mesh, ATLAS, V, rng, hex } from '../mesh.js';
 const { PI, sin, cos, min, max, abs, floor, round, ceil, hypot, sqrt, exp } = Math, TAU = PI * 2;
 
 // ---------------------------------------------------------------- small helpers
@@ -391,12 +391,3 @@ export function house(kind = 0, seed = 0) { SD = (kind | 0) * 10 + (seed | 0); L
   const k = ((kind | 0) % 10 + 10) % 10, m = new Mesh(), r = rng(k * 131 + seed * 17 + 5); pics(); KIND[k](m, r, seed);
   const lean = (r() - .5) * .012; for (let i = 0; i < m.P.length; i += 3) m.P[i] += lean * max(0, m.P[i + 1]); return m.wob(.045, .18, k * 7 + seed + 1).wob(.006, .9, k * 3 + seed + 2);
 }
-// a loose household on 8 x 8 m of flat roof, y=0 is the roof floor; the seed moves the things to other corners
-export function roofset(seed = 0) { LUSH = 1.25;
-  const m = new Mesh(), r = rng(seed * 61 + 11); pics(); const f = seed % 2 ? -1 : 1, X = x => x * f, rot = a => a * f, dc = [BLUE, '#3f7a58', RED][seed % 3], wc = ['#ecd2ae', '#dfa794', '#cfd6c0'][seed % 3];
-  hut(m, r, X(-2.5), 0, -2.5, 2.6, 2.4, 2.35, wc, dc); tank(m, r, X(.3), 0, -3, .75, 1.3, seed % 2 ? '#5b8a8c' : '#c98f4a'); mast(m, r, X(-3.2), 2.6, -3.2, 2.2); if (seed % 3 !== 1) { loft(m, r, X(2.7), 0, -2.9, rot(-.35)); fognet(m, r, X(2.1), 0, -.9, 2.6, 2.4, rot(.12)); } else { heater(m, X(2.4), 0, -2.8, rot(-.2)); pergola(m, r, 1.2 * f - (f < 0 ? 2.4 : 0), 1.2 * f + (f < 0 ? 0 : 2.4), 0, -1.7, .6, 2.2, { fl: '#c75b7a' }); }
-  const A = [[X(-3.7), 2.1, 3.3], [X(.6), 2.05, 3.1]], B1 = [[X(-3.7), 2.1, 2.3], [X(.6), 2.05, 2.1]]; pen(m, '#6d665c', .6, 'paint'); for (const p of [...A, ...B1]) m.tube([[p[0], 0, p[2]], [p[0], 2.2, p[2]]], .035, 5); const L = p => f > 0 ? p : [p[1], p[0]]; laundry(m, r, ...L(A), 6, .14); laundry(m, r, ...L(B1), 6, .16);
-  const S0 = [[-3.8, 2.25, .9], [-.4, 2.35, 1], [-.3, 2.8, -1.1], [-3.8, 2.75, -1.1]].map(p => [X(p[0]), p[1], p[2]]); solar(m, r, ...S0, 7, 5); pen(m, OLDW, .6, 'paint'); for (const p of S0) m.tube([[p[0], 0, p[2]], [p[0], p[1] + .05, p[2]]], .04, 5); table(m, r, X(-2), 0, 0, '#5b8a8c'); chair(m, X(-2.8), 0, .1, rot(1.4), RED); chair(m, X(-1.3), 0, -.2, rot(-1.6), '#e2ad45'); winch(m, r, X(2.7), 0, 2.4, rot(.4), [X(2), 8.5, -1.5]);
-  for (let i = 0; i < 4; i++) { crate(m, r, X(3.55), 0, -.1 + i * .62 - (i > 2 ? 0 : 0), .6, .34, .54, '#a07a55'); bush(m, r, X(3.55), .5, -.1 + i * .62, .3, ran(r, .22, .42), .27, { n: 16, fl: i % 2 ? pick(r, FL) : null }); } potted(m, r, X(1.2), 0, 3.5, 1.5, 'tree'); potted(m, r, X(.5), 0, -1.7, 1.2, 'aloe'); potted(m, r, X(-.75), 0, -1.5, 1.1, 'gera'); potted(m, r, X(3.6), 0, 3.5, 1.2, 'gera'); dish(m, X(1.55), 0, -3.6, rot(.5)); chim(m, r, X(-.75), 0, -3.6, .45, .45, 1, wc); chim(m, r, X(3.7), 0, -3.8, .3, .3, .5, wc, 'tin'); crate(m, r, X(1.9), 0, 3.2, .55, .36, .42, '#b08a5c', [RED, '#e2ad45', '#7ba048']); barrel(m, X(-3.65), 0, -.9 - .1, .27, .8, BLUE); cat(m, X(-1.05), 0, 1.35, rot(.8), pick(r, ['#d98a3d', '#5a5450', '#e9dcc4'])); pen(m, '#8f8a80', .5, 'paint'); m.tube([[X(-1.15), .03, -2.4], [X(-.4), .03, -2.2], [X(-.35), .03, .6], [X(1.4), .03, .9], [X(2.3), .03, 2.1]], .022, 4, { smooth: 3 }); cable(m, [X(-1.4), 2.5, -1.3], [X(.3), 2.6, -2.6], .2); cable(m, [X(-3.1), 4.4, -3.2], [X(2.7), 1.9, -2.9], .4); pigeon(m, X(1.1), 0, 1.3, 2); pigeon(m, X(1.4), 0, 1.6, -1); return m.wob(.02, .5, seed + 3);
-}
-// @son

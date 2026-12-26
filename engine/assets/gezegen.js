@@ -1,5 +1,5 @@
 // A world folded out of one sheet: land cut from coloured paper in layers, origami mountains, pleated trees, a theatre sea; and the Earth it came from.
-import { V, M4, rng, hash, clamp, mix, smooth, back } from '../gl.js'; import { Mesh, MAT, hex } from '../mesh.js'; import { KARA } from './kara.js';
+import { V, M4, rng, hash, clamp, mix } from '../gl.js'; import { Mesh, MAT, hex } from '../mesh.js'; import { KARA } from './kara.js';
 const PI = Math.PI, D2 = PI / 180, { abs, sin, cos, floor, hypot, sqrt, min, max, atan2, asin } = Math; const st = (a, b, x) => { x = clamp((x - a) / (b - a)); return x * x * (3 - 2 * x); };
 export const RW = 60;                                   // radius of the paper world in metres; everything it copies from the town stands at SC
 export const SC = .35, Z0 = 40;                         // town metres to paper metres; the crossing of the copied town lies at 40 degrees along the ride
@@ -24,7 +24,6 @@ export function land(p) { const [a, b] = ab(p), B = abs(b); let v = 2.55 + (f3(p
   const mT = st(25.6, 26.6, a) * (1 - st(80, 90, a + n * 8)) * (1 - st(22, 31, B + n * 10)); if (mT > 0) v = mix(v, 3.5, mT);
   if (a > -60 && a < 6) { const w = abs(b - river(a)) / (1.15 + .02 * (a + 50)), k = (1 - st(.75, 1.5, w + n2 * .35)) * st(-58, -52, a) * (1 - st(0, 6, a)); v = mix(v, .55, k); }
   return v; }
-const band = v => clamp(floor(v), 0, 7);
 // a sphere cut fine where the ride passes and coarser behind; calls out(a,b,c, facet)
 function sphere(want, out) { const g = (1 + sqrt(5)) / 2, W = [[-1, g, 0], [1, g, 0], [-1, -g, 0], [1, -g, 0], [0, -1, g], [0, 1, g], [0, -1, -g], [0, 1, -g], [g, 0, -1], [g, 0, 1], [-g, 0, -1], [-g, 0, 1]].map(V.norm), F = [[0, 11, 5], [0, 5, 1], [0, 1, 7], [0, 7, 10], [0, 10, 11], [1, 5, 9], [5, 11, 4], [11, 10, 2], [10, 7, 6], [7, 1, 8], [3, 9, 4], [3, 4, 2], [3, 2, 6], [3, 6, 8], [3, 8, 9], [4, 9, 5], [2, 4, 11], [6, 2, 10], [8, 6, 7], [9, 8, 1]], mid = new Map(); let fc = 0;
   const m = (a, b) => { const k = a < b ? a * 4194304 + b : b * 4194304 + a; let q = mid.get(k); if (q === undefined) { q = W.length; W.push(V.norm(V.add(W[a], W[b]))); mid.set(k, q); } return q; };

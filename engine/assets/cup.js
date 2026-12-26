@@ -1,4 +1,4 @@
-import { Mesh, ATLAS } from '../mesh.js';
+import { Mesh } from '../mesh.js';
 // The workshop's coffee cup: thick enamel, a chipped rim, one long drip dried on the side, a ring of old coffee inside.
 export function cup({ coffee = true } = {}) {
   const m = new Mesh(); const R = .041, H = .092;
@@ -15,4 +15,3 @@ export function cup({ coffee = true } = {}) {
   m.col('#4a4440').ink(.4); m.push().t(.024, H - .0005, .0325).rx(.3).ell(.0040, .0016, .0022, 10, 6).pop();
   return m;
 }
-// @son

@@ -40,4 +40,3 @@ export function leaf(a, seed = 1) { const m = new Mesh(), A = PI * clamp(a), lag
 export { seq, LEAD, RED, BLUE, YEL, CREAM };
 // from the tip of the pencil to the hand that holds it
 export const held = (tip, grip) => { const y = V.norm(V.sub(grip, tip)), x = V.norm(V.cross(y, [0, 0, 1])), z = V.cross(x, y); return [...x, 0, ...y, 0, ...z, 0, ...tip, 1]; };
-export const k_defter = () => book();

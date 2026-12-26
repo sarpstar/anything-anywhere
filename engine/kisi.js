@@ -1,5 +1,5 @@
 // The drawn people: a reshaped body, cloth cut clean from it, a face that moves. Shared by the woman and by the crowd.
-import { Mesh, ATLAS, V, M4, rng } from './mesh.js';
+import { ATLAS, V, M4, rng } from './mesh.js';
 import { loadBody, Fig } from './figur.js';
 // How the people of this film are made (the woman and the crowd share it). Every person is a reshaped body, clothes cut clean from that body,
 // a drawn face with moving lids, brows and mouth, hair, and the things they carry.
@@ -78,7 +78,6 @@ class Kisi extends Fig {
   skinOn(sk) { const b = this.b, c = this.skin, r = mc(c, '#c2452f', .16); return this.g.skin = this.emit(clip({ P: b.L, N: b.NL, B: b.WL, R: b.L, A: b.ta, Z: b.Z, T: b.T }, b.L.map((p, i) => sk(p, b.Z[i], b.ta[i]))), (p, n, a, z) => z === 3 && a > 1.2 ? r : c, { hem: 0, ink: .8 }); }
 }
 export const POSE = {};
-// @son
 // ---- face, hair, shoes, coat tails, hanging things
 const TR = p => M4.t(p[0], p[1], p[2]), ER = r => M4.chain(M4.ry(r[1] || 0), M4.rx(r[0] || 0), M4.rz(r[2] || 0)), md1 = x => ((x % 1) + 1) % 1;
 // a line through points, bent the way a hand bends it

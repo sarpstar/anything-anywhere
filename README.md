@@ -12,6 +12,7 @@
   <a href="#make-the-film-file">Make the film file</a> ·
   <a href="#how-a-frame-is-made">How a frame is made</a> ·
   <a href="#where-things-are">Where things are</a> ·
+  <a href="#what-the-code-did-not-draw">What the code did not draw</a> ·
   <a href="CREDITS.md">Credits</a>
 </p>
 
@@ -60,7 +61,7 @@ Open http://localhost:8000. Every picture is computed at the moment you see it.
 | F | Full screen |
 | The bar | Goes to any frame of the film |
 
-A new scene takes a few seconds to build. On an Apple M4 a picture takes 15 to 85 milliseconds at 720p, so most scenes come close to the film's own speed. The player has no sound, see [below](#what-the-code-did-not-draw).
+A new scene takes a few seconds to build. On an Apple M4 it plays at 720p close to the film's own 24 pictures a second: 21 to 24 in the seven places timed. The player has no sound, see [below](#what-the-code-did-not-draw).
 
 ## Make the film file
 

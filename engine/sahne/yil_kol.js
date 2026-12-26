@@ -1,5 +1,5 @@
 // yil_kol.js: the year 2036. golge: the monster behind the roofs. kollar: what they really do all night.
-import { Mesh, MAT, V, M4, rng } from '../mesh.js';
+import { Mesh, MAT, V, M4 } from '../mesh.js';
 import { clamp, mix, smooth, hash, noise1 } from '../gl.js';
 import { town, townItems, land, thin } from '../sehir.js';
 import { crowd } from '../kalabalik.js';
@@ -12,7 +12,6 @@ const { sin, cos, atan, atan2, hypot, abs, max, min, floor, exp, PI } = Math, DE
 const T = (x, y, z) => M4.t(x, y, z), X = (...m) => M4.chain(...m), dirOf = (az, el) => [sin(az) * cos(el), sin(el), cos(az) * cos(el)];
 const heavy = (f, a, b, k = .05) => smooth(f, a, b) + (f > b - 3 ? k * exp(-(f - b + 3) / 7) * sin((f - b + 3) * .5) : 0);
 const face = (p, eye, r) => { const z = V.norm(V.sub(eye, p)), x = V.norm(V.cross([0, 1, 0], z)); return M4.mul(M4.basis(x, V.cross(z, x), z, p), M4.s(r, r, r)); };
-const poseMix = (a, b, t) => { const o = { ...a }; for (const k of ['waist', 'shoulder', 'elbow', 'wrist', 'roll']) o[k] = mix(a[k] ?? 0, b[k] ?? 0, t); return o; };
 
 /* ---------- the same town, with people at home ---------- */
 const CAM = [['#ffe6ae', '#f3a54c'], ['#ffd68c', '#e28a3a'], ['#fff0cc', '#f4c072'], ['#ffcb86', '#cf7434'], ['#ffdf9c', '#eb9a45'], ['#ffe6ae', '#f0a850'], ['#b9d8f4', '#6f97cf']].map(p => p.map(h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16))));

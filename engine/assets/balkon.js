@@ -1,7 +1,7 @@
 // The balcony of 2036. An old house at night, one thirsty geranium called Rosa, and the fingertips of a robot arm sixty metres tall that has come to water it.
 // Metres, y up. The front wall is z = 0 and looks along +z, the balcony floor is y = 0, the corner of the house is at x = -.85.
 import { Mesh, ATLAS, V, M4, rng, tris2d } from '../mesh.js';
-import { Kisi, shape, morph, RY, ss, ga, cl, mx, mc, dk, lt, seq, LR, clip, loadBody, TR, mk } from '../kisi.js';
+import { Kisi, shape, morph, RY, ss, ga, cl, mx, mc, seq, LR, clip, loadBody, TR, mk } from '../kisi.js';
 import { cat } from './hayvan.js';
 const { add, sub, mul, dot, cross, dist, lerp, norm } = V, { PI, sin, cos, abs, min, max, sqrt, atan2, floor, hypot, exp, pow, sign } = Math, TAU = PI * 2, RAD = PI / 180;
 // ---------------------------------------------------------------- small tools
@@ -234,7 +234,7 @@ export async function nine() {
   // satin: the collar in one long strip, the cuffs, the belt with its bow
   const yb = y4 - .205, band = [...seq(16, t => { const y = mx(yb, y5 - .035, t); return RY.F(max(.004, open(y)) + .020, y); }), ...seq(20, t => RY.C(mx(52, 308, t), y5 + mx(-.014, .016, sin(PI * t)))), ...seq(16, t => { const y = mx(y5 - .035, yb, t); return RY.F(-max(.004, open(y)) - .020, y); })]; f.strip(gown, band, t => .052 * (.45 + .55 * sin(PI * cl(t, .08, .92))), SATIN, { th: .010, ink: 1, ex: .30 }); for (const s of LR) f.strip(gown, seq(27, t => f.A(s, .865, t * 347)), .054, SATIN, { loop: true, th: .010, ink: 1, ex: .30 });
   { const yw = hip + .135, B = seq(46, t => body(RY.C(t * 352, yw))).filter(Boolean); f.strip(gown, B, .046, '#e0a9b4', { loop: true, th: .008, ink: .9, ex: .3 }); const H = f.hit(gown, RY.F(.03, yw)); if (H) f.draw('hips', m => { m.mat('cel').col('#e0a9b4').ex(.3).ink(.8); m.push().t(H.p[0], H.p[1], H.p[2] + .016); for (const s of [-1, 1]) { m.push().rz(s * .35).t(s * .040, 0, 0).ell(.040, .018, .012, 14, 8).pop(); m.tube([[0, 0, 0], [s * .020, -.05, .006], [s * .030, -.13, .002]], .010, 8, { smooth: 4, flat: [1.6, .4], up: [1, 0, 0] }); } m.ball(.014, 10, 8); m.pop(); }); }
-  try { f.tail(gown, { y0: hip - .13, y1: .24, fl: .07, col: GOWN, wave: .013, wn: 8 }); f.shoes({ col: '#e58fa6', sole: '#e9d9bd', th: .014, top: .050, w: 1.12, toe: 1.05, ex: .1 }); } catch (e) { console.warn('nine: ' + e); }
+  f.tail(gown, { y0: hip - .13, y1: .24, fl: .07, col: GOWN, wave: .013, wn: 8 }); f.shoes({ col: '#e58fa6', sole: '#e9d9bd', th: .014, top: .050, w: 1.12, toe: 1.05, ex: .1 });
   // the face: small bright eyes in soft lids, round nose, cheeks that have laughed
   f.face({ eye: { x: .0480, w: .0182, up: .0112, lo: .0074, tilt: -.02, r: .0089, lash: .0033, wing: .06, iris: '#567a94' }, brow: { y: .0365, a: .0080, w: .0060, x0: .017, x1: .063, col: '#c3bab8', d: .003 }, mouth: { v: -.084, w: .0240, a: .0085, lip: .42, n: .10 }, age: 1.45, bags: 1.6, blush: .42, nose: .22, white: '#fbf3e6', lowlip: 1 });
   const WR = mc(SKN, '#7a3a34', .34); for (const g of [1, -1]) { for (const [P, w] of [[[[.0700, .004], [.0765, .0100], [.0835, .0140]], .0016], [[[.0710, -.001], [.0785, .0008], [.0855, .0002]], .0017], [[[.0695, -.006], [.0755, -.0115], [.0820, -.0170]], .0015], [[[.0290, -.0225], [.0420, -.0295], [.0560, -.0290], [.0660, -.0215]], .0015], [[[.0270, -.0900], [.0310, -.1000], [.0300, -.1100]], .0017], [[[.0560, -.0540], [.0615, -.0700], [.0590, -.0870]], .0015], [[[.0110, -.0960], [.0125, -.1030]], .0011]]) f.stroke(P.map(([u, v]) => [g * u, v]), w, WR); }

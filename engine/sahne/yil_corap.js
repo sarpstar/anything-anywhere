@@ -46,7 +46,7 @@ export async function build(R) {
   for (const y of [LY + .10, CAB + .04]) for (const s of [-1, 1]) still.push({ m: M.pulley, M: M4.chain(M4.t(s * HALF, y, 0), M4.ry(-s * PI / 2)) });
   still.push({ m: M.basket, M: M4.chain(M4.t(HALF - .36, 4.88, -3.5), M4.ry(.4)) }, { m: M.ledge, M: M4.chain(M4.t(HALF, 6.86, -.62), M4.ry(-PI / 2)) }, { m: M.moon, M: M4.t(0, EYE[1] + 150 * FWD[1], EYE[2] + 150 * FWD[2]), noSh: true }, { m: M.stars, noSh: true });
   // the other lines, with everything else that dries: many of the socks are alone too
-  const cats = ['loaf', 'lookup'].map(p => { try { return R.model(HY.cat({ pose: p })); } catch (e) { return null; } }), birds = [0, .2, .4, .6, .8].map(p => { try { return R.model(HY.pigeonLow(p)); } catch (e) { return null; } });
+  const cats = ['loaf', 'lookup'].map(p => R.model(HY.cat({ pose: p }))), birds = [0, .2, .4, .6, .8].map(p => R.model(HY.pigeonLow(p)));
   // ---- what is thrown: every piece leaves somebody's hands and is aimed at an empty part of the wide picture at frame 54. The middle belongs to the two, and nobody's face is covered
   const keep = (x, y) => pow(x / .17, 2) + pow(y / .165, 2) < 1, rail = q => q[1] > 6.1 && q[1] < 7.6 && ((q[0] < -1.7 && abs(q[2] + .7) < 1.3) || (q[0] > 1.7 && abs(q[2] - .9) < 1.3)), scr = p => { const d = V.sub(p, EYE), z = V.dot(d, FWD); return [d[0] / z, V.dot(d, UP) / z, z]; };
   const zones = [...folk.filter(p => p.win && p.wz > -9 && p.y > 6).map(p => [M4.p(p.B, [p.x, p.y + 1.66, p.z + .34]), .34]), [[2.2, 7.9, .95], .62], [[1.5, 8.8, 1.2], .62], [[.9, 8.85, 1.2], .5], [[-2.3, 7.6, -.7], .75], ...[-1.7, -.85, 0, .85, 1.7].map(x => [[x, 10.36, -2.2], .56])].map(([p, r]) => { const [x, y, z] = scr(p); return [x, y, z, r / z]; });

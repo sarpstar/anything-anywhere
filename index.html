@@ -24,6 +24,7 @@ button:hover,select:hover{border-color:var(--paper)}
 #bar{flex:1;min-width:60px;accent-color:var(--sun);height:40px;cursor:pointer}
 #time{font-variant-numeric:tabular-nums;white-space:nowrap}
 @media(max-width:640px){footer{gap:8px;padding:0 8px}#full,#frame{display:none}button{min-width:64px}}
+@media(max-width:400px){#size{display:none}#bar{min-width:0}}
 </style>
 <main><div id="stage" role="img" aria-label="The film"></div><div id="say" role="status">Loading</div></main>
 <footer>
@@ -65,10 +66,11 @@ async function show(n) {
     }
   } catch (e) { playing = false; $('say').textContent = String(e.message || e); throw e; } finally { busy = false; ui(); }
 }
+let run = 0;   // only the newest run moves the film; an older one that is still waiting ends itself
 async function play() {
-  playing = !playing; ui(); if (!playing) return; if (i === FRAMES - 1) i = -1;
-  for (let due = performance.now(); playing && i < FRAMES - 1;) { await show(i + 1); due = Math.max(due + 1000 / 24, performance.now()); do await tick(); while (performance.now() < due - 8); }
-  playing = false; ui();
+  const me = ++run; playing = !playing; ui(); if (!playing) return; if (i === FRAMES - 1) i = -1;
+  for (let due = performance.now(); me === run && playing && i < FRAMES - 1;) { await show(i + 1); due = Math.max(due + 1000 / 24, performance.now()); do await tick(); while (performance.now() < due - 8); }
+  if (me === run) { playing = false; ui(); }
 }
 $('size').value = String(H);
 $('size').onchange = e => { location.search = '?h=' + e.target.value + '&f=' + i; };

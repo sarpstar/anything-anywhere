@@ -2,7 +2,7 @@
 // One family with robotarm() of oda.js: cream enamel castings, steel, black rubber, brass, a red lamp.
 // One unit = one metre. The arm bends in its own XY plane (+X is forward); the door of the foot looks to +Z.
 import { Mesh, ATLAS, V, M4, rng, hex } from '../mesh.js';
-import { clamp, mix, smooth, hash } from '../gl.js';
+import { clamp, mix, smooth } from '../gl.js';
 const { PI, cos, sin, hypot, atan2, acos, sqrt, abs, min, max, floor, round } = Math, TAU = PI * 2, DEG = PI / 180;
 const T = (x, y, z) => M4.t(x, y, z), X = (...m) => M4.chain(...m);
 
@@ -245,7 +245,6 @@ export function kablolar(o, k, t = 0) {
   if (o.wash !== false) ip(m, a(e, A2, 2.4, -2.2, 2.75), a(e, A2, 15.4, -1.5, 2.3), .6, 8, 20 + (o.no || 0), t * .13, 0, 1.6); // the neighbours' line, under the forearm where the wind is best
   return m;
 }
-export function devkol(o = {}) { const { L, k } = pieces(o), m = new Mesh(); for (const [n, M] of L) m.add(partOf(n), M); m.add(kablolar(o, k), k.W); return m; }
 export function ekip(R, nos = [7]) { // the whole family on one set of models
   const C = {}, get = n => C[n] || (C[n] = R.model(partOf(n))); for (const n of Object.keys(PARTS)) get(n); for (const d of nos) { get('no' + d); get('nk' + d); }
   return { get, draw(list, t = 0) { const G = {}, out = []; for (const o of list) { const { L, k } = pieces(o); for (const [n, M, tint] of L) (G[n] || (G[n] = [])).push(tint || o.tint ? { M, tint: tint || o.tint } : { M }); out.push({ m: R.temp(kablolar(o, k, t)), M: k.W }); } for (const n in G) out.push({ m: R.tinst(get(n), G[n]), sway: n === 'camasir' ? 1 : undefined }); return out; } };

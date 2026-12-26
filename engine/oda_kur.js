@@ -1,7 +1,6 @@
 // The workshop, built once and shared by the night, the dawn and the ending.
-import { V, M4, clamp, mix, smooth, hash, rng } from './gl.js'; import { Mesh } from './mesh.js'; import { rock, rockM, coffee, model, on2, T2, mixPose, addPose } from './ortak.js'; import { face, live, here, Sheet, SHEET } from './fold.js';
+import { V, M4, clamp, mix, rng } from './gl.js'; import { Mesh } from './mesh.js'; import { rockM, coffee, model } from './ortak.js'; import { face } from './fold.js';
 import { town, townItems, land, SEA } from './sehir.js'; import { sea } from './assets/deniz.js';
-const imp = async p => { try { return await import(p); } catch (e) { if (!/Failed to fetch|not found|import/i.test(String(e))) throw e; console.warn('eksik ' + p); return null; } };
 const box = (w, h, d, c) => { const m = new Mesh(); m.col(c).mat('paint').ink(1); m.box(w, h, d); return m; };
 export const TOP = .74, CUP = [.302, TOP, .105], LAMP = [-.56, TOP, -.24], ARM = [.53, TOP, -.215], SH = [0, TOP + .0012, .05];
 // the arm on her table is an actor: ARMM puts it in its place, reach() bends it so that its fingertips stand at p (table metres), pointing wrist degrees (-90 straight down)
@@ -10,7 +9,7 @@ export function reach(p, { wrist = -70, grip = .5, up = 1 } = {}) { const q = M4
 export const spots = W => ({ LAMP, ARM });
 export async function workshop(R) { if (R._ws) return R._ws; R._ws = make(R); return R._ws; }
 async function make(R) {
-  face(); const [A, O, C, K, Y, X] = await Promise.all([imp('./assets/masa.js'), imp('./assets/oda.js'), imp('./assets/cup.js'), imp('./assets/kadin.js'), imp('./assets/hayvan.js'), imp('./assets/atolye_ek.js')]);
+  face(); const [A, O, C, K, Y, X] = await Promise.all([import('./assets/masa.js'), import('./assets/oda.js'), import('./assets/cup.js'), import('./assets/kadin.js'), import('./assets/hayvan.js'), import('./assets/atolye_ek.js')]);
   const W = { A, O, C, K, X }; W.cat = Y && Y.cat ? { loaf: R.model(Y.cat({ pose: 'loaf' })), stretch: R.model(Y.cat({ pose: 'stretch' })), lookup: R.model(Y.cat({ pose: 'lookup' })) } : null; W.table = R.model(A && A.table ? A.table() : box(1.6, .74, .8, '#9a6a3c')); W.note = A && A.legnote ? R.model(A.legnote()) : null; W.lamp = R.model(A && A.lamp ? A.lamp() : box(.1, .5, .1, '#3f7f5a')); W.chair = A && A.chair ? R.model(A.chair()) : null; W.room = R.model(O && O.room ? O.room() : box(4.6, .01, 4.4, '#8a6a4c')); W.tools = O && O.tools ? R.model(O.tools()) : null; W.arm = O && O.robotarm ? R.model(O.robotarm()) : null; W.armC = R.model(O.armcushion()); W.mess = mess(R, X); W.cup = R.model(C.cup({ coffee: false })); W.bulb = A && A.BULB ? A.BULB : [.30, .45, 0];
   if (K && K.woman && K.POSE) { W.her = await K.woman({ eyes: 'open' }); W.her.done(R); W.pencil = K.pencil ? R.model(await K.pencil()) : null; } else W.K = null;
   return W; }

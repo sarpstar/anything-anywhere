@@ -1,5 +1,5 @@
 // People that really move: a base body with bones, clothes cut from its own surface, poses given by where the hands and feet are.
-import { V, M4, clamp, mix, lin, noise1, rng } from './gl.js';
+import { V, M4, clamp, mix } from './gl.js';
 import { Mesh } from './mesh.js';
 
 const cache = new Map(); const sub = V.sub, add = V.add, mul = V.mul, norm = V.norm, cross = V.cross, dot = V.dot;

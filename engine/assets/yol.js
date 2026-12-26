@@ -1,5 +1,5 @@
 // The ground under everybody's feet and the walls at their shoulder: paving stones, kerbs, tar, drains, chalk, posters, pipes.
-import { Mesh, V, M4, ATLAS, rng, catmull } from '../mesh.js';
+import { Mesh, V, ATLAS, rng, catmull } from '../mesh.js';
 const { PI, sin, cos, abs, min, max, floor, hypot, sqrt } = Math, UP = [0, 1, 0], X = [1, 0, 0], Z = [0, 0, 1];
 const hx = h => Array.isArray(h) ? h : [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), mc = (a, b, t) => { a = hx(a); b = hx(b); return a.map((x, i) => x + (b[i] - x) * t); }, jit = (c, r, k = .06) => { const q = 1 + (r() - .5) * 2 * k; return hx(c).map(x => min(255, x * q)); }, pick = (L, r) => L[floor(r() * L.length)];
 const PIC = {}, pic = (k, w, h, f) => PIC[k] || (PIC[k] = ATLAS.draw(w, h, f));
@@ -191,4 +191,3 @@ export function wall(seed = 0) { const m = new Mesh(), r = rng(1200 + seed * 13)
   if (seed % 2) { m.mat('cel').col('#7f97a3').ink(.9).ex(.2); m.at(-1.1, .0, .32, q => q.lathe([[0, .01], [.11, .01], [.15, .29], [.158, .295], [.15, .30], [.10, .03]], 20)); m.col('#4a4a55').tube(Array.from({ length: 13 }, (_, i) => [-1.1 + .152 * cos(PI * i / 12), .28 - .13 * sin(PI * i / 12), .32 + .10 * sin(PI * i / 12)]), .005, 5); m.ex(0); }
   for (let i = 0; i < 34; i++) tuft(m, -4.4 + r() * 8.8, .03 + r() * .10, r, .08 + r() * .20, 7); { let c = 0; for (const [u, v] of [[-.3, 0], [.0, .06], [.32, -.02]]) { m.mat('paint').ink(0).col(pick(['#f6f1e4', '#f3b9c4', '#bfe0e4'], r)); const X0 = -.35 + u * 1.2, y = .55 + v; if (c++ === 0) { line(m, ON([[X0 - .16, y], [X0 + .16, y], [X0 + .10, y - .09], [X0 - .10, y - .09], [X0 - .16, y]]), .014, .010, N); line(m, ON([[X0, y], [X0, y + .26], [X0 + .15, y + .06], [X0, y + .06]]), .014, .010, N); } else if (c === 2) { line(m, ON(Array.from({ length: 15 }, (_, i) => [X0 + .07 * cos(i / 14 * 6.283), y + .12 + .07 * sin(i / 14 * 6.283)])), .014, .010, N); for (let k = 0; k < 8; k++) { const a = k * .785; line(m, ON([[X0 + .10 * cos(a), y + .12 + .10 * sin(a)], [X0 + .15 * cos(a), y + .12 + .15 * sin(a)]]), .012, .010, N); } } else { line(m, ON([[X0 - .1, y - .1], [X0 - .1, y + .06], [X0, y + .17], [X0 + .1, y + .06], [X0 + .1, y - .1], [X0 - .1, y - .1]]), .014, .010, N); line(m, ON([[X0 - .1, y + .06], [X0 + .1, y + .06]]), .013, .010, N); } } }
   return m; }
-// @son

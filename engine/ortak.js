@@ -1,5 +1,5 @@
 // What every scene shares: the rock of the table, blended poses, twos, the workshop with everything in it.
-import { V, M4, clamp, mix, smooth, hash, rng, noise1, easeOut } from './gl.js'; import { Mesh } from './mesh.js';
+import { V, M4, clamp, mix, smooth } from './gl.js'; import { Mesh } from './mesh.js';
 export const F = 24, on2 = f => Math.floor(f / 2) * 2, T2 = f => on2(f) / F;
 // one model per name, whatever asks for it
 const store = new Map(); export async function model(R, key, make) { if (!store.has(key)) store.set(key, R.model(await make())); return store.get(key); }

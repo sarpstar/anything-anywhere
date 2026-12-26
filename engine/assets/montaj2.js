@@ -657,4 +657,3 @@ export function hat() {
   return bitir(m, 1.05);
 }
 
-// @son

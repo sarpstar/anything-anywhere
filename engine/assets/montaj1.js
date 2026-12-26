@@ -583,4 +583,3 @@ export function sailboat() {
   const Hs = (u, w) => H(u, mix(cr(kl, u), cr(sh, u), w), 1); m.col('#7db4bf').ex(0).ink(0); for (const [u, w, a, b, s] of [[.20, .74, .018, .05, 1], [.43, .70, .014, .04, 2], [.60, .86, .012, .03, 3]]) blot(m, Hs, u, w, a, b, .0012, s); m.col('#8fae72'); for (let i = 0; i < 9; i++) blot(m, Hs, .10 + i * .085, .50 + .02 * sin(i * 3), .020, .035, .0014, 20 + i, 8); m.col('#e2a08a'); for (const [u, w, s] of [[.35, .25, 4], [.62, .32, 5], [.50, .12, 6]]) blot(m, Hs, u, w, .020, .05, .0012, s);
   return fit(m);
 }
-// @son

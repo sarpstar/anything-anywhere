@@ -1,5 +1,5 @@
 // What a night of three hundred and eleven sheets leaves behind: crumpled paper, a rubber stamp with one word, numbers, coffee in the air.
-import { V, M4, clamp, mix, smooth, hash, rng } from '../gl.js'; import { Mesh, ATLAS } from '../mesh.js'; import { face, SHEET } from '../fold.js';
+import { V, clamp, mix, smooth, rng } from '../gl.js'; import { Mesh, ATLAS } from '../mesh.js'; import { face } from '../fold.js';
 const RED = '#c2341f'; let PIC = {};
 const once = (k, w, h, fn) => PIC[k] || (PIC[k] = ATLAS.draw(w, h, fn));
 // ---- the verdict, as a rubber stamp leaves it: a frame, five letters, places where the ink did not take
@@ -9,7 +9,6 @@ const digits = n => once('no' + n, 330, 104, (g, w, h) => { const q = rng(n + 7)
 const flat = (m, uv, w, h, c = '#f6f1e4', y = .0005) => { m.col(c).mat('sheet').ink(0).ex(.04); const x = w / 2, z = h / 2; m.quad([-x, y, z], [x, y, z], [x, y, -z], [-x, y, -z], uv); return m; };
 export const verdictMark = (w = .112) => flat(new Mesh(), verdict(), w, w * 170 / 460, '#f6f1e4', .0008);
 export const numberMark = (n, w = .078) => flat(new Mesh(), digits(n), w, w * 104 / 330, '#f6f1e4', .0008);
-export const numberUV = n => digits(n);
 
 // one crumpled sheet: flat faces broken by sharp ridges, pinched where the hand closed, bits of the print and of the red word on it
 export function crumple(seed = 1, r = .050) {

@@ -355,7 +355,7 @@ function leaves(m, open) { const a = cl(open) * 1.46, x0 = HW - .046; m.mat('cel
 // ---------------------------------------------------------------- who drives it: the crowd's own figure kit, one more person in the company's uniform
 // (younger than the conductor at the stop, no moustache), on the stool, right hand on the controller, left hand on the brake wheel
 const SEAT = [-.52, .92, 5.36];
-const CREW = await (async () => { try {
+const CREW = await (async () => {
   const { CAST, POSE, person } = await import('./insanlar.js'), base = CAST[13], S = POSE.sit, dark = '#2b1d1c';
   const own = { ...base, name: 'tram driver', skin: '#b97f5b', make(f, m, r, full) { return base.make(new Proxy(f, { get: (t, k) => k === 'tache' ? () => t : k === 'hair' ? o => t.hair({ ...o, col: dark }) : k === 'face' ? o => t.face({ ...o, age: .15, brow: { ...o.brow, col: dark } }) : typeof t[k] === 'function' ? t[k].bind(t) : t[k], set: (t, k, v) => { t[k] = v; return true; } }), m, r, full); } };
   CAST.push(own); const p = person(CAST.length - 1); CAST.pop();                             // person() has read its entry by now: the cast is left as it was
@@ -363,8 +363,8 @@ const CREW = await (async () => { try {
     arm: { R: { to: [-.35, 1.05, .405], pole: [-.8, -.7, -.3], f: [-.06, -.28, .96], n: [.05, -.95, -.28] }, L: { to: [.295, .915, .36], pole: [.8, -.7, -.3], f: [-.12, -.36, .92], n: [-.1, -.92, -.37] } },
     hand: { L: { curl: [.6, .8, .85, .85, .85], spread: 0 }, R: { curl: [.55, .75, .8, .85, .85], spread: 0 } },
     leg: { L: { to: [.13, .012, .33], pole: [.25, 0, 1], foot: [0, .14], toe: 0 }, R: { to: [-.13, .012, .36], pole: [-.25, 0, 1], foot: [0, -.12], toe: 0 } } });
-} catch (e) { console.warn('eksik surucu ' + e); return null; } })();
-function crew(m) { if (!CREW) return; const b = m.nv; m.add(CREW, M4.t(...SEAT)); for (let i = b * 4; i < m.C.length; i += 4) if (m.C[i + 2] > m.C[i] * 1.15 && m.C[i] + m.C[i + 1] + m.C[i + 2] < 420) for (let j = 0; j < 3; j++) m.C[i + j] *= .3; }      // the cloth dark enough to survive the bleaching
+})();
+function crew(m) { const b = m.nv; m.add(CREW, M4.t(...SEAT)); for (let i = b * 4; i < m.C.length; i += 4) if (m.C[i + 2] > m.C[i] * 1.15 && m.C[i] + m.C[i + 1] + m.C[i + 2] < 420) for (let j = 0; j < 3; j++) m.C[i + j] *= .3; }      // the cloth dark enough to survive the bleaching
 
 export function tram(closed = true, o = {}) {
   const m = new Mesh(); shell(m); windows(m); roof(m); front(m); tail(m); posts(m); const b = m.nv; under(m); bogie(m, BZ, 1); bogie(m, -BZ, 2); soot(m, b, .13, .55); marks(m); if (o.garden !== false) plants(m);
@@ -372,7 +372,6 @@ export function tram(closed = true, o = {}) {
   m.col(C.ceil).ink(.5).ex(0).grid(12, 14, (u, v) => { const x = mx(-1.05, 1.05, u); return [x, 2.67 + .36 * (1 - (x / 1.06) ** 2), mx(-5.6, 5.6, v)]; });             // the arched ceiling seen through the windows
   if (closed !== false && closed !== 'open') leaves(m, 0); return done(m);
 }
-export function doors(side = 1, open = 1) { const m = leaves(new Mesh(), open); done(m); if (side < 0) for (let i = 0; i < m.nv; i++) { m.P[i * 3] *= -1; m.N[i * 3] *= -1; } return m; }
 export function garden() { return done(plants(new Mesh().mat('cel'))); }
 
 const SY = FLOOR + .435, ROWL = [3.20, 2.25, 1.30, -3.30], ROWR = [3.25, 2.30, 1.35, -1.45, -2.40, -3.35], RAIL = 2.36;
@@ -430,12 +429,12 @@ const GLASS = -1.165, SUN = (() => { const r = rng(31), V = HOLES.map(h => { con
 const pane = (L, z, y) => { const a = Math.min(z - L.z0, L.z1 - z) - .026, b = Math.min(y - SILL, HEAD - y) - .026; let d = a < .045 && b < .045 ? .045 - Math.hypot(.045 - a, .045 - b) : Math.min(a, b);      // metres to the nearest bar, below zero behind one
   d = Math.min(d, Math.abs(y - 2.165) - .019, L.blind - y); if (y > 2.165) for (const q of L.bars) d = Math.min(d, Math.abs(z - q) - .011); return d; };
 // the people as the scene seats them (kalabalik.js, SITS and HANG): they shade the floor, laps and knees catch the light. Change the seating there, change it here
-const RIDERS = await (async () => { try {
+const RIDERS = await (async () => {
   const { CAST, POSE, person } = await import('./insanlar.js'), mute = fn => { const d = ATLAS.draw; ATLAS.draw = () => [0, 0, 0, 0]; try { return fn(); } finally { ATLAS.draw = d; } };      // these copies only lend their shape, their pictures are drawn once, by the crowd
   const lend = (k, q) => { const c = CAST[k]; CAST.push({ ...c, make(f, m, r, full) { f.k = k; return mute(() => c.make(f, m, rng(100 + k), full)); } }); const p = person(CAST.length - 1); CAST.pop(); return p.then(f => mute(() => f.done().still(POSE[q]))); };
   return await Promise.all([...[[0, 7, 'sitsleep', 1], [1, 3, 'sitread', 1], [2, 10, 'sit', 1], [3, 13, 'sitread', 1], [5, 1, 'sitsleep', 0], [8, 5, 'sitread', 1], [10, 2, 'sit', 0]].map(async ([n, k, q, warm]) => ({ m: await lend(k, q), at: [SEATS[n][0], SEATS[n][1] - .46, SEATS[n][2]], ry: 0, warm })),
     ...[[.34, 2.6, 0, -.5], [-.34, .75, 6, .4]].map(async ([x, z, k, ry]) => ({ m: await lend(k, 'strap'), at: [x, FLOOR, z], ry, warm: 0 }))]);
-} catch (e) { console.warn('eksik yolcu ' + e); return []; } })();
+})();
 function veil(L, solids) {                                          // the first thing every ray meets, on a grid of one centimetre
   const q = .01, nz = Math.ceil((L.z1 - L.z0) / q) + 1, ny = Math.ceil((HEAD - SILL) / q) + 1, D = new Float32Array(nz * ny).fill(9), u = [0, 0, 0], v = [0, 0, 0], d = [0, 0, 0];
   for (const { P, I } of solids) for (let t = 0; t < I.length; t += 3) {
@@ -525,5 +524,3 @@ export function traminside(o = {}) {
   m.col('#c49a68').ink(.6).tube([[-.62, F + .03, -5.5], [-.82, 2.2, -5.78]], .012, 7); m.col('#c9a54e').ink(.6).at(-.615, F, -5.49, () => m.lathe([[.085, 0], [.06, .1], [.022, .17], [.018, .2]], 12)); m.at(-.28, F, -5.72, () => { m.col('#8fa3a0').ink(.75).lathe([[0, .004], [.095, .004], [.125, .22], [.132, .225], [.12, .215]], 20); m.col(C.steel).ink(.4).tube([[-.127, .21, 0], [-.1, .28, .05], [0, .3, .09], [.1, .28, .05], [.127, .21, 0]], .005, 5, { smooth: 4 }); });
   boards(m); glints(m); return sunlight(done(m), deck, o.riders !== false);
 }
-export function tramopen() { return tram(false).add(doors()).add(traminside({ riders: false })); }
-// @son

@@ -1,5 +1,5 @@
 // The fold, the film's one law. Two tools: a sheet that is creased for real, layer on layer; and a net that lets any object close into a packet and open again.
-import { V, M4, clamp, mix, smooth, hash, rng, spring } from './gl.js';
+import { V, M4, clamp, mix, smooth, hash, rng } from './gl.js';
 import { Mesh, ATLAS } from './mesh.js';
 const add = V.add, sub = V.sub, mul = V.mul, dot = V.dot, cross = V.cross, norm = V.norm;
 
@@ -50,8 +50,6 @@ function print(g) { const W = FW, H = FH; {
     g.strokeStyle = '#20222c'; g.lineWidth = 3; g.beginPath(); g.moveTo(26, H - 190); g.lineTo(W - 26, H - 190); g.stroke(); g.fillStyle = '#20222c'; g.textAlign = 'left'; g.font = '500 25px "Avenir Next","Helvetica Neue",Arial'; g.fillText('one sheet', 30, H - 208); g.textAlign = 'right'; g.fillText('0.25 mm', W - 30, H - 208); g.textAlign = 'left';
     for (const [x, y] of [[26, 26], [W - 26, 26]]) { g.lineWidth = 3; g.beginPath(); g.moveTo(x - 12, y); g.lineTo(x + 12, y); g.moveTo(x, y - 12); g.lineTo(x, y + 12); g.stroke(); } for (let i = 0; i < 260; i++) { g.fillStyle = `rgba(246,241,228,${.30 + r() * .55})`; const x = r() * W, y = H - 160 + r() * 130, k = .35 + r() ** 2 * 1.5, n = 5 + Math.floor(r() * 3), o = r() * 6, e = .5 + r(); g.beginPath(); for (let q = 0; q < n; q++) { const a = o + q / n * 6.283, d = k * (.55 + r() * .75); g.lineTo(x + Math.cos(a) * d * (1 + e), y + Math.sin(a) * d); } g.fill(); } }
 }
-// crease pictures: list of lines in sheet units 0..1, m = mountain red, v = valley blue, drawn with a pencil up to p
-export function creases(lines, W = 840, H = 600) { return ATLAS.draw(W, H, g => { const r = rng(9); for (const [k, x0, y0, x1, y1] of lines) { g.strokeStyle = k === 'm' ? INKRED : INKBLUE; g.lineCap = 'round'; for (let s = 0; s < 3; s++) { g.globalAlpha = .55; g.lineWidth = 2.6 + r() * 1.6; g.beginPath(); const n = 14; for (let i = 0; i <= n; i++) { const t = i / n, x = (x0 + (x1 - x0) * t) * W + (r() - .5) * 1.6, y = (y0 + (y1 - y0) * t) * H + (r() - .5) * 1.6; i ? g.lineTo(x, y) : g.moveTo(x, y); } if (k === 'm') g.setLineDash([]); else g.setLineDash([15, 9]); g.stroke(); } } g.globalAlpha = 1; }); }
 
 // a sheet in the plane y = 0, lower edge toward +Z, x to the right; folds are lines in that plane
 export class Sheet {

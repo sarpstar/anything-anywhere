@@ -1,5 +1,5 @@
 // The end: an orange card on two feet, one of them short. It wobbles; something slides under it.
-import { V, M4, clamp, mix, smooth, easeOut } from '../gl.js'; import { Mesh, ATLAS } from '../mesh.js'; import { here, PACK, face } from '../fold.js'; import { rock, kick, T2 } from '../ortak.js'; import { puffMesh, burst } from '../fx.js'; import { rng } from '../gl.js';
+import { V, M4, clamp, mix, easeOut } from '../gl.js'; import { Mesh, ATLAS } from '../mesh.js'; import { here, PACK, face } from '../fold.js'; import { rock, kick } from '../ortak.js'; import { puffMesh } from '../fx.js'; import { rng } from '../gl.js';
 // the card's face, painted by hand: strokes left in the orange, letters with an uneven edge and a thin shade, worn corners
 const wob = (s, a) => { const r = rng(s), P = [...Array(5)].map(() => [r() * 6.28, .5 + r()]); return x => a * P.reduce((q, [p, k], i) => q + Math.sin(x * k * .004 * 1.9 ** i + p) / 1.6 ** i, 0) * .5; };
 function sign(g, W, H) {

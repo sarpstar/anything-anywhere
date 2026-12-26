@@ -1,5 +1,5 @@
 // The woman. Fifty-five, small, sharp, tired, funny. Thirty years of paper, and never once has she fixed the table.
-import { Kisi, shape, morph, RY, curve, ss, ga, cl, mx, mc, dk, lt, polar, loft, seq, TR, ER, mk, stand, LR, clip, loadBody } from '../kisi.js';
+import { Kisi, shape, morph, RY, curve, ss, ga, cl, mx, mc, dk, lt, polar, loft, seq, TR, mk, LR, clip, loadBody } from '../kisi.js';
 import { Mesh, V, M4, rng } from '../mesh.js';
 const { add, sub, mul, dot, cross, dist, lerp, norm } = V, { PI, sin, cos, abs, min, max, hypot, exp, sqrt, floor, pow } = Math, RAD = PI / 180;
 const SKIN = '#e2a883', RUST = '#b5532b', NAVY = '#33456b', CREAM = '#efe3c8', HAIR = '#3d2c30', GREY = '#b8b0aa', INK = '#2f3c66', BRASS = '#c79a4b', RIM = '#2c2229';
@@ -131,6 +131,4 @@ export const POSE = {
 export function breathe(t, mode = 'awake') { const s = mode === 'sleep', b = sin(t * (s ? 1.35 : 1.9)), k = s ? 1.7 : 1, bl = s ? 0 : (() => { const q = (t + 1.1) % 3.4; return q < .17 ? 1 : 0; })(); const kb = s ? .55 : 1; /* asleep the head lies on her hands: the back breathes, the head stays */ return { chest: [-.012 * kb * b, 0, 0], spine: [-.006 * kb * b, 0, 0], neck: [.008 * b, 0, 0], clav: { L: [0, 0, .016 * k * b], R: [0, 0, -.016 * k * b] }, head: s ? [0, 0, 0] : [.006 * b, .012 * sin(t * .7), .006 * sin(t * .53)], face: { shut: bl } }; }
 export async function pencil() { const m = new Mesh(); stick(m, .135); return m; }
 export async function womanStill(name = 'wait') { const f = await woman({ eyes: name === 'sleep' ? 'closed' : 'open' }); return f.still(POSE[name]); }
-// @son
 export const [k_draw, k_sigh, k_ask, k_wait, k_hold, k_recoil, k_point, k_sleep, k_woke] = ['draw', 'sigh', 'ask', 'wait', 'hold', 'recoil', 'point', 'sleep', 'woke'].map(n => () => womanStill(n));
-export async function k_ayakta() { const f = await woman(); return f.still({}); }
