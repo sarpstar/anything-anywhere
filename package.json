@@ -1,0 +1,8 @@
+{
+  "name": "anything-anywhere",
+  "version": "1.0.0",
+  "description": "A four minute animated film. Every frame is drawn by code.",
+  "private": true,
+  "type": "module",
+  "license": "MIT"
+}
