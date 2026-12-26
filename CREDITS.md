@@ -5,7 +5,7 @@
 - **Bodies:** [Human Base Meshes v1.4.1](https://download.blender.org/demo/asset-bundles/human-base-meshes/), Blender Studio, CC0 1.0
 - **Coastlines:** made with [Natural Earth](https://www.naturalearthdata.com/), public domain
 - **Fonts:** Gelasio, Nunito Sans, Tinos, Cousine, Barlow Condensed and Reenie Beanie, SIL Open Font License 1.1. The licence of each is in `assets/fonts/licences/`
-- **Frame capture:** `tools/capture.mjs` comes from [cinecode](https://github.com/sarpstar/cinecode), MIT
+- **Frame capture:** `tools/capture.mjs` comes from [cinecode](https://github.com/sarpstar/cinecode), MIT, with small changes
 
 ## Thanks
 

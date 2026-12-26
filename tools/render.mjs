@@ -25,7 +25,7 @@ for (const [k, p] of todo.entries()) {
   p.file = join(dir, `${String(p.a).padStart(4, '0')}-${String(p.b - 1).padStart(4, '0')}.mp4`);
   if (existsSync(p.file)) continue;
   console.log(`${k + 1}/${todo.length} ${p.scene}: frames ${p.a} to ${p.b - 1}`);
-  const tmp = p.file.replace('.mp4', '.part.mp4'), draw = () => spawnSync(process.execPath, [join(root, 'tools/capture.mjs'), '--url', join(root, 'engine/film.html'), '--video', tmp, '--start', String(p.a), '--end', String(p.b - 1), '--format', 'jpeg', '--quality', '0.97', '--fresh', '--crf', '14', '--maxrate', '0', '--params', `w=${w}&h=${h}&ss=${ss}`], { stdio: ['ignore', 'ignore', 'inherit'] }).status;
+  const tmp = p.file.replace('.mp4', '.part.mp4'), draw = () => spawnSync(process.execPath, [join(root, 'tools/capture.mjs'), '--url', join(root, 'engine/film.html'), '--video', tmp, '--start', String(p.a), '--end', String(p.b - 1), '--format', 'jpeg', '--quality', '0.97', '--crf', '14', '--maxrate', '0', '--params', `w=${w}&h=${h}&ss=${ss}`], { stdio: ['ignore', 'ignore', 'inherit'] }).status;
   if (draw() !== 0 && draw() !== 0) { console.error(`Frames ${p.a} to ${p.b - 1} could not be drawn.`); process.exit(1); }
   renameSync(tmp, p.file);
 }

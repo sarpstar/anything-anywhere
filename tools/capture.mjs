@@ -6,10 +6,10 @@
 //   window.captureFrame(i)   renders frame i and returns a data URL (PNG or JPEG)
 //
 // Usage:
-//   node capture.mjs --url engine/index.html --out frames/shot01 [--workers 3] [--start 0] [--end 143]
+//   node capture.mjs --url engine/film.html --out frames/shot01 [--workers 3] [--start 0] [--end 143]
 //                    [--format png|jpeg] [--quality 0.95] [--params "w=1920&h=804&seed=7"]
-//   node capture.mjs --url engine/index.html --probe      # print renderer + frame count, render nothing
-//   node capture.mjs --url engine/index.html --verify     # check determinism (same frame twice, out of order)
+//   node capture.mjs --url engine/film.html --probe      # print renderer + frame count, render nothing
+//   node capture.mjs --url engine/film.html --verify     # check determinism (same frame twice, out of order)
 //   node capture.mjs --url film.html --text-check 0.5 --params "w=540&h=960&shutter=0&textcheck=1"
 //                                                         # touching lines and lost type, by time (Quick mode film.html)
 // Options:
@@ -20,25 +20,22 @@
 //   --crf 17                           quality for --video (lower = better, bigger)
 //   --maxrate 10M                      bitrate ceiling for --video (grain can push CRF 17 past 25 Mbit/s; platforms
 //                                      re-encode anyway); drafts: 4M; 0 = no ceiling (an archive master)
-//   --fresh                            clear the frames already in --out and render them all again
 //   --audio audio/film.wav             export the page's sound: calls window.renderAudio(), which returns a
 //                                      Promise<AudioBuffer> (e.g. from OfflineAudioContext.startRendering());
 //                                      written as a 32-bit float WAV (no clipping; master it afterwards).
 //                                      Works alone (audio only) or together with --out / --video.
 // Env: CHROME_PATH=/path/to/chrome to override browser discovery.
-// Local frames resume when page/params/loaded local file contents match (not with --video). --fresh regenerates them.
-// HTTP pages render afresh. Local pages with changed unpinned remote assets should use --fresh.
+// --out needs a folder without numbered pictures: this tool never deletes or reuses a picture. tools/render.mjs is the one that can go on after a stop.
 //
-// Long job in the background with the shell tool's run_in_background (the agent can end its turn; a fresh session
-// reads the status file later):
-//   node tools/capture.mjs --url engine/index.html --out frames/S07 --workers 3 --status renders/S07.status.json
+// A long job writes its progress into the status file:
+//   node tools/capture.mjs --url engine/film.html --out frames/S07 --workers 3 --status renders/S07.status.json
 
 import { spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { closeSync, existsSync, mkdirSync, mkdtempSync, openSync, readFileSync, readSync, readdirSync, rmSync, statSync, writeFileSync, writeSync, renameSync } from 'node:fs';
+import { closeSync, existsSync, mkdirSync, mkdtempSync, openSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync, writeSync, renameSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { pathToFileURL } from 'node:url';
 
 const args = parseArgs(process.argv.slice(2));
 if (args.help || args.h) { usage(null); }
@@ -82,8 +79,8 @@ const fail = (e) => {
 };
 process.on('uncaughtException', fail);
 process.on('unhandledRejection', fail);
-let done = 0, skipped = 0;
-for (const sig of ['SIGINT', 'SIGTERM']) process.on(sig, () => { Object.assign(status, { state: 'stopped', done, skipped }); writeStatus(); process.exit(130); });
+let done = 0;
+for (const sig of ['SIGINT', 'SIGTERM']) process.on(sig, () => { Object.assign(status, { state: 'stopped', done }); writeStatus(); process.exit(130); });
 const browsers = [];                                  // killed on any exit, so no headless Chrome is left running
 const profiles = [];                                  // temp Chrome profiles: removed on any exit, a failed run included
 // Profiles a crash or a kill left behind are removed, so a machine never collects them: a profile carries the pid of
@@ -185,17 +182,7 @@ if (total <= 0) throw new Error('empty frame range');
 const start = list[0], end = list[list.length - 1];
 if (out) {
   mkdirSync(out, { recursive: true });
-  // Only actual local inputs loaded before READY participate. Output/status files cannot invalidate themselves.
-  const stampFile = join(out, '.capture-stamp'), stamp = pageStamp(first);
-  const old = existsSync(stampFile) ? readFileSync(stampFile, 'utf8') : null;
-  // A folder without our stamp was not filled by this tool: numbered pictures in it belong to somebody else and are never touched.
-  if (old === null && readdirSync(out).some((f) => /^\d{6}\.(png|jpe?g)$/.test(f))) throw new Error(`${out} already holds numbered pictures this tool did not make. Choose an empty folder.`);
-  if (stamp === null || old !== stamp || args.fresh) {
-    let count = 0;
-    for (const f of readdirSync(out)) if (/^\d{6}\.(png|jpe?g)$/.test(f)) { rmSync(join(out, f)); count++; }
-    if (count) log(`${count} old frames cleared (changed inputs, unverified cache, remote page or --fresh)`);
-  }
-  writeFileSync(stampFile, stamp ?? '');         // an empty stamp: our folder, but its frames are not reused
+  if (readdirSync(out).some((f) => /^\d{6}\.(png|jpe?g)$/.test(f))) throw new Error(`${out} already holds numbered pictures. Choose an empty folder.`);
 }
 
 // Interleaved chunks, one per worker (each worker = its own Chrome process): frames finish nearly in order,
@@ -213,14 +200,14 @@ Object.assign(status, { state: 'running', total, start, end, workers: chunks.len
 const progress = () => {
   const s = (Date.now() - t0) / 1000;
   const fps = done / Math.max(s, 0.001);
-  Object.assign(status, { done, skipped, fps: +fps.toFixed(2), eta_s: fps > 0 ? Math.round((total - done - skipped) / fps) : null });
+  Object.assign(status, { done, fps: +fps.toFixed(2), eta_s: fps > 0 ? Math.round((total - done) / fps) : null });
   writeStatus();
   return fps;
 };
 progress();
 const tick = setInterval(() => {
   const fps = progress();
-  log(`${done + skipped}/${total} frames (${skipped} skipped) - ${fps.toFixed(1)} fps`);
+  log(`${done}/${total} frames - ${fps.toFixed(1)} fps`);
 }, 5000);
 
 const enc = args.video ? startEncoder(resolve(args.video), info.fps) : null;
@@ -239,7 +226,6 @@ try {
     for (const k of positions) {
       const f = list[k];
       const file = out ? join(out, `${String(f).padStart(6, '0')}.${ext}`) : null;
-      if (file && !enc && existsSync(file)) { skipped++; continue; }
       while (enc && k - next > 4 * n) await sleep(5);   // the worker holding list[next] never waits
       const buf = await grab(pages[i], f);
       if (file) {
@@ -260,7 +246,7 @@ progress();
 Object.assign(status, { state: 'done', eta_s: 0, seconds: +secs.toFixed(1), finished_at: new Date().toISOString(),
   pattern: out ? `${out}/%06d.${ext}` : null, video: args.video ? resolve(args.video) : null });
 writeStatus();
-log(`done: ${done} rendered, ${skipped} skipped, ${secs.toFixed(1)} s total, ${(done / secs).toFixed(2)} fps, ${chunks.length} worker(s)`);
+log(`done: ${done} rendered, ${secs.toFixed(1)} s total, ${(done / secs).toFixed(2)} fps, ${chunks.length} worker(s)`);
 if (out) log(`frames: ${out}/%06d.${ext}`);
 if (enc) log(`video: ${resolve(args.video)} (${total} frames @ ${info.fps} fps, no audio yet)`);
 
@@ -332,24 +318,6 @@ async function exportAudio(page, file, info) {
   if (meta.peak === 0) log('WARNING: the audio is silent');
 }
 
-// Chrome records the files the page actually loaded: imports, fonts, images and query-supplied stills alike.
-// Content hashes catch replacements that preserve size/date. Read in chunks so a large video does not fill RAM.
-// Remote pages are rendered afresh because their complete inputs cannot be verified from the local filesystem.
-function pageStamp(page) {
-  if (!pageUrl.startsWith('file:')) return null;
-  const h = createHash('sha256').update(JSON.stringify([pageUrl, format, quality]));
-  const buffer = Buffer.allocUnsafe(1024 * 1024);
-  for (const file of page.localFiles()) {
-    h.update('\0').update(file).update('\0');
-    const fd = openSync(file, 'r');
-    try {
-      let length;
-      while ((length = readSync(fd, buffer, 0, buffer.length, null)) > 0) h.update(buffer.subarray(0, length));
-    } finally { closeSync(fd); }
-  }
-  return h.digest('hex');
-}
-
 async function grab(page, frame) {
   const dataUrl = await page.eval(`window.captureFrame(${frame}, ${JSON.stringify(mime)}, ${quality})`);
   if (typeof dataUrl !== 'string' || !dataUrl.startsWith('data:')) throw new Error(`frame ${frame}: captureFrame did not return a data URL`);
@@ -419,15 +387,12 @@ async function openPage(chromePath, url) {
   const pending = new Map();
   const pageErrors = [];
   const pageExceptions = [];
-  const loadedUrls = new Set([url]);
   ws.onmessage = (m) => {
     const msg = JSON.parse(typeof m.data === 'string' ? m.data : m.data.toString());
     if (msg.id && pending.has(msg.id)) {
       const { ok, fail } = pending.get(msg.id);
       pending.delete(msg.id);
       msg.error ? fail(new Error(msg.error.message)) : ok(msg.result);
-    } else if (msg.method === 'Network.responseReceived' && msg.params.response.status >= 200 && msg.params.response.status < 400) {
-      loadedUrls.add(msg.params.response.url);
     } else if (msg.method === 'Runtime.exceptionThrown') {
       const d = msg.params.exceptionDetails;
       const where = d.url ? ` (${decodeURIComponent(d.url.split('/').pop())}:${(d.lineNumber ?? 0) + 1})` : '';
@@ -472,9 +437,6 @@ async function openPage(chromePath, url) {
   }
 
   return {
-    localFiles() {
-      return [...new Set([...loadedUrls].filter((u) => u.startsWith('file:')).map((u) => fileURLToPath(new URL(u))))].sort();
-    },
     async eval(expression, ms = EVAL_MS) {
       const r = await send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true }, ms);
       if (r.exceptionDetails) throw new Error(`page error: ${r.exceptionDetails.exception?.description ?? r.exceptionDetails.text}`);
@@ -551,7 +513,7 @@ function usage(msg) {
     'usage: node capture.mjs --url <page.html|http://...> --out <dir> [--workers N] [--start A] [--end B]\n' +
     '                        [--format png|jpeg] [--quality 0.95] [--params "w=1920&h=804"] [--probe] [--verify] [--text-check 0.5]\n' +
     '                        [--status progress.json] [--flags "--extra-chrome-flag ..."] [--frames "0,48,96"]\n' +
-    '                        [--video picture.mp4 [--crf 17] [--maxrate 10M]] [--fresh] [--audio sound.wav]');
+    '                        [--video picture.mp4 [--crf 17] [--maxrate 10M]] [--audio sound.wav]');
   process.exit(msg ? 2 : 0);
 }
 function log(s) { console.log(`[capture] ${s}`); }

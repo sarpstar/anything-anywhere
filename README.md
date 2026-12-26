@@ -61,7 +61,7 @@ Open http://localhost:8000. Every picture is computed at the moment you see it.
 | F | Full screen |
 | The bar | Goes to any frame of the film |
 
-A new scene takes a few seconds to build. On an Apple M4 it plays at 720p close to the film's own 24 pictures a second: 21 to 24 in the seven places timed. The player has no sound, see [below](#what-the-code-did-not-draw).
+A new scene takes a few seconds to build. On an Apple M4 most scenes play at 720p at the film's own 24 pictures a second; the busiest ones drop to about 19. The player has no sound, see [below](#what-the-code-did-not-draw).
 
 ## Make the film file
 
